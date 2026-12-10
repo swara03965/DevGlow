@@ -1,0 +1,314 @@
+{
+  "name": "devglow",
+  "displayName": "DevGlow",
+  "description": "A developer productivity platform: project and language analytics, focus sessions, insights and achievements, all stored locally.",
+  "version": "0.2.0",
+  "publisher": "devglow",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "productivity",
+    "dashboard",
+    "time tracking",
+    "pomodoro",
+    "focus",
+    "analytics",
+    "streak"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "devglow",
+          "title": "DevGlow",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "devglow": [
+        {
+          "type": "webview",
+          "id": "devglow.dashboard",
+          "name": "Dashboard"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "devglow.openDashboard",
+        "title": "Open Dashboard",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.openDashboardPanel",
+        "title": "Open Dashboard in Editor",
+        "category": "DevGlow",
+        "icon": "$(window)"
+      },
+      {
+        "command": "devglow.openSettings",
+        "title": "Open DevGlow Settings",
+        "category": "DevGlow",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "devglow.pauseTracking",
+        "title": "Pause Tracking",
+        "category": "DevGlow",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "devglow.resumeTracking",
+        "title": "Resume Tracking",
+        "category": "DevGlow",
+        "icon": "$(debug-continue)"
+      },
+      {
+        "command": "devglow.toggleTracking",
+        "title": "Toggle Tracking",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.startFocus",
+        "title": "Start Focus Session",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.stopFocus",
+        "title": "Stop Focus Session",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.startBreak",
+        "title": "Start Break",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.skipBreak",
+        "title": "Skip or End Break",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.showMenu",
+        "title": "Show Controls",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.exportJson",
+        "title": "Export Data as JSON",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.exportCsv",
+        "title": "Export Data as CSV",
+        "category": "DevGlow"
+      },
+      {
+        "command": "devglow.resetData",
+        "title": "Reset All Data",
+        "category": "DevGlow"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "devglow.pauseTracking",
+          "when": "view == devglow.dashboard && !devglow.paused",
+          "group": "navigation@1"
+        },
+        {
+          "command": "devglow.resumeTracking",
+          "when": "view == devglow.dashboard && devglow.paused",
+          "group": "navigation@1"
+        },
+        {
+          "command": "devglow.openDashboardPanel",
+          "when": "view == devglow.dashboard",
+          "group": "navigation@2"
+        },
+        {
+          "command": "devglow.openSettings",
+          "when": "view == devglow.dashboard",
+          "group": "navigation@3"
+        },
+        {
+          "command": "devglow.exportJson",
+          "when": "view == devglow.dashboard",
+          "group": "overflow@1"
+        },
+        {
+          "command": "devglow.exportCsv",
+          "when": "view == devglow.dashboard",
+          "group": "overflow@2"
+        },
+        {
+          "command": "devglow.resetData",
+          "when": "view == devglow.dashboard",
+          "group": "overflow@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "devglow.pauseTracking",
+          "when": "!devglow.paused"
+        },
+        {
+          "command": "devglow.resumeTracking",
+          "when": "devglow.paused"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DevGlow",
+      "properties": {
+        "devglow.dailyGoalMinutes": {
+          "type": "number",
+          "default": 120,
+          "minimum": 5,
+          "maximum": 1440,
+          "description": "Daily coding goal in minutes. Drives the progress ring and the heatmap intensity."
+        },
+        "devglow.weeklyGoalHours": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 168,
+          "description": "Weekly coding goal in hours, used for weekly insights."
+        },
+        "devglow.streakMinMinutes": {
+          "type": "number",
+          "default": 10,
+          "minimum": 1,
+          "maximum": 1440,
+          "description": "Minutes of coding a day needs to count toward your streak."
+        },
+        "devglow.idleDetection": {
+          "type": "boolean",
+          "default": true,
+          "description": "Stop counting coding time after a period without activity."
+        },
+        "devglow.idleTimeoutSeconds": {
+          "type": "number",
+          "default": 120,
+          "minimum": 15,
+          "maximum": 3600,
+          "description": "Seconds without typing, scrolling or cursor movement before you are considered idle."
+        },
+        "devglow.countReadingAsActivity": {
+          "type": "boolean",
+          "default": true,
+          "description": "Count scrolling and cursor movement as activity. Turn off to count only edits and saves."
+        },
+        "devglow.showStatusBar": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show today's coding time and the focus timer in the status bar."
+        },
+        "devglow.workingHours.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Only track coding time during your working hours."
+        },
+        "devglow.workingHours.start": {
+          "type": "string",
+          "default": "09:00",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Working hours start (24-hour HH:MM)."
+        },
+        "devglow.workingHours.end": {
+          "type": "string",
+          "default": "18:00",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Working hours end (24-hour HH:MM). A range that crosses midnight is supported."
+        },
+        "devglow.focus.focusMinutes": {
+          "type": "number",
+          "default": 25,
+          "minimum": 1,
+          "maximum": 180,
+          "description": "Length of a focus session in minutes."
+        },
+        "devglow.focus.shortBreakMinutes": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 60,
+          "description": "Length of a short break in minutes."
+        },
+        "devglow.focus.longBreakMinutes": {
+          "type": "number",
+          "default": 15,
+          "minimum": 1,
+          "maximum": 120,
+          "description": "Length of a long break in minutes."
+        },
+        "devglow.focus.sessionsBeforeLongBreak": {
+          "type": "number",
+          "default": 4,
+          "minimum": 2,
+          "maximum": 10,
+          "description": "Completed focus sessions before a long break."
+        },
+        "devglow.focus.autoStartBreaks": {
+          "type": "boolean",
+          "default": true,
+          "description": "Start the break automatically when a focus session completes."
+        },
+        "devglow.notifications.focus": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify when focus sessions and breaks finish."
+        },
+        "devglow.notifications.achievements": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify when you unlock an achievement."
+        },
+        "devglow.notifications.goal": {
+          "type": "boolean",
+          "default": true,
+          "description": "Notify when you reach your daily goal."
+        },
+        "devglow.dashboard.defaultRange": {
+          "type": "string",
+          "default": "week",
+          "enum": [
+            "day",
+            "week",
+            "month"
+          ],
+          "description": "Default period for project and language reports."
+        },
+        "devglow.dashboard.showRecentFiles": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show the list of files edited today on the dashboard."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test out/test/index.js",
+    "package": "npm run compile && vsce package --no-dependencies --allow-missing-repository",
+    "vscode:prepublish": "npm run compile"
+  },
+  "devDependencies": {
+    "@types/node": "^18.19.0",
+    "@types/vscode": "1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  }
+}
